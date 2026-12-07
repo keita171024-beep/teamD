@@ -51,3 +51,13 @@ async function loadData() {
   })));
   setOrigin(ORIGIN);                             // 徒歩時間を計算し直す
 }
+
+// 選んだ病院1件だけの「実際の道のり」。呼ぶのは「この病院に行く」を押したときだけ。
+// 同じ病院・同じ位置・同じ手段は、ブラウザ側でも覚えて、サーバーを呼ばない。
+const routeCache = {};
+async function fetchRoute(h, mode) {              // mode: 'walk' | 'drive'
+  const key = h.id + '|' + mode + '|' + ORIGIN.lat.toFixed(3) + ',' + ORIGIN.lng.toFixed(3);
+  if (routeCache[key]) return routeCache[key];
+  const q = new URLSearchParams({ id: h.id, lat: ORIGIN.lat, lng: ORIGIN.lng, mode });
+  return (routeCache[key] = await apiCall('route.php?' + q, { noAuthRedirect: false }));
+}
