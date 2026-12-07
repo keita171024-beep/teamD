@@ -17,12 +17,11 @@
         }
 
         .map-page .map-container {
-            display: grid;
-            place-items: center;
             margin-bottom: 20px;
         }
 
         .map-page .bottom-nav {
+            z-index: 10;
             padding-bottom: env(safe-area-inset-bottom);
         }
 
@@ -34,7 +33,7 @@
 
 <body class="map-page">
     <header class="header">
-        <h1 class="logo">✚ 地域医療MAP</h1>
+        <h1 class="logo">地域医療MAP</h1>
     </header>
 
     <main class="container">
@@ -66,13 +65,13 @@
             <button type="button" class="btn">この条件で探す</button>
         </details>
 
-        <div id="map" class="map-container">
-            <p class="description">地図の表示エリア</p>
-        </div>
+        <div id="map" class="map-container"></div>
 
         <section id="hospital-card" class="hospital-card">
             <h3 class="hospital-name">病院情報</h3>
-            <p class="description">選択した病院の診療科・診療時間・住所がここに表示されます。</p>
+            <p class="description">
+                選択した病院の診療科・診療時間・住所がここに表示されます。
+            </p>
         </section>
     </main>
 
@@ -108,5 +107,20 @@
             マイページ
         </a>
     </nav>
+
+    <script>
+        function initMap() {
+            new google.maps.Map(document.getElementById("map"), {
+                center: { lat: 33.848, lng: 132.765 },
+                zoom: 14,
+                mapTypeControl: false
+            });
+        }
+    </script>
+
+    <!-- key= の直後、最初の &amp; の手前に API キーを入力 -->
+    <script async
+        src="https://maps.googleapis.com/maps/api/js?key=&amp;loading=async&amp;callback=initMap&amp;v=weekly">
+    </script>
 </body>
 </html>
