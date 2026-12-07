@@ -5,6 +5,175 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>ホーム | 地域医療MAP</title>
     <link rel="stylesheet" href="style.css">
+
+    <style>
+        /* ホーム画面専用スタイル */
+        .home {
+            max-width: 900px;
+            padding-top: 28px;
+            padding-bottom: 110px;
+        }
+
+        .home-heading {
+            margin: 4px 0 28px;
+            text-align: center;
+        }
+
+        .home-heading h2 {
+            margin: 0;
+            color: var(--text-color);
+            font-size: clamp(26px, 4vw, 34px);
+            font-weight: 700;
+        }
+
+        .home-heading p {
+            margin-top: 6px;
+            color: var(--sub-text);
+            font-size: 14px;
+        }
+
+        .home-menu {
+            display: grid;
+            gap: 18px;
+        }
+
+        .home-button {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            min-height: 112px;
+            margin-bottom: 0;
+            padding: 22px 28px;
+            border-left: 5px solid var(--main-color);
+            color: var(--text-color);
+            text-decoration: none;
+            transition: .2s ease;
+        }
+
+        .home-button:hover {
+            transform: translateY(-3px);
+            background: var(--main-light);
+            border-color: var(--main-color);
+        }
+
+        .home-button-main {
+            display: flex;
+            align-items: center;
+            gap: 20px;
+        }
+
+        .home-button-icon {
+            display: grid;
+            place-items: center;
+            flex: 0 0 58px;
+            width: 58px;
+            height: 58px;
+            border-radius: 13px;
+            background: var(--main-light);
+            color: var(--main-color);
+        }
+
+        .home-button-icon svg {
+            width: 32px;
+            height: 32px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .home-button-text strong {
+            display: block;
+            font-size: clamp(19px, 3vw, 23px);
+            font-weight: 700;
+        }
+
+        .home-button-text small {
+            display: block;
+            margin-top: 4px;
+            color: var(--sub-text);
+            font-size: 13px;
+        }
+
+        .home-button-arrow {
+            margin-left: 12px;
+            color: var(--main-color);
+            font-size: 28px;
+            line-height: 1;
+        }
+
+        /* 画面下部のナビゲーション */
+        .bottom-nav {
+            position: fixed;
+            right: 0;
+            bottom: 0;
+            left: 0;
+            z-index: 100;
+            padding: 10px 8px;
+        }
+
+        .bottom-nav a {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            gap: 2px;
+            min-width: 0;
+        }
+
+        .bottom-nav a svg {
+            width: 24px;
+            height: 24px;
+            fill: none;
+            stroke: currentColor;
+            stroke-width: 1.8;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+        }
+
+        .bottom-nav a span {
+            font-size: 12px;
+        }
+
+        @media screen and (max-width: 768px) {
+            .home {
+                padding: 20px 16px 100px;
+            }
+
+            .home-heading {
+                margin-bottom: 22px;
+            }
+
+            .home-menu {
+                gap: 14px;
+            }
+
+            .home-button {
+                min-height: 94px;
+                padding: 16px;
+            }
+
+            .home-button-main {
+                gap: 14px;
+            }
+
+            .home-button-icon {
+                flex-basis: 50px;
+                width: 50px;
+                height: 50px;
+            }
+
+            .home-button-icon svg {
+                width: 28px;
+                height: 28px;
+            }
+
+            .home-button-text small {
+                font-size: 12px;
+            }
+        }
+    </style>
 </head>
 <body>
     <header class="header">
@@ -12,25 +181,93 @@
     </header>
 
     <main class="container home">
-        <a href="map.html" class="card home-button">
-            <span>病院を探す</span>
-            <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>
-        </a>
-        <a href="hospitals.html" class="card home-button">
-            <span>病院情報を見る</span>
-            <svg viewBox="0 0 24 24"><circle cx="10" cy="10" r="6"/><path d="M15 15l6 6"/></svg>
-        </a>
-        <a href="favorite.html" class="card home-button">
-            <span>お気に入り</span>
-            <svg viewBox="0 0 24 24" class="star"><path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4l-5.6 2.9 1.1-6.2L3 9.7l6.2-.9z"/></svg>
-        </a>
+        <div class="home-heading">
+            <h2>ホーム画面</h2>
+            <p>地域の医療機関を探す・情報を確認する</p>
+        </div>
+
+        <section class="home-menu" aria-label="メインメニュー">
+            <a href="map.html" class="card home-button">
+                <span class="home-button-main">
+                    <span class="home-button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <circle cx="10" cy="10" r="6"></circle>
+                            <path d="M15 15l6 6"></path>
+                        </svg>
+                    </span>
+                    <span class="home-button-text">
+                        <strong>病院を探す</strong>
+                        <small>現在地や条件から医療機関を検索</small>
+                    </span>
+                </span>
+                <span class="home-button-arrow" aria-hidden="true">›</span>
+            </a>
+
+            <a href="hospitals.html" class="card home-button">
+                <span class="home-button-main">
+                    <span class="home-button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24">
+                            <path d="M4 21V5l8-3 8 3v16"></path>
+                            <path d="M9 21v-6h6v6"></path>
+                            <path d="M12 5v5M9.5 7.5h5"></path>
+                            <path d="M2 21h20"></path>
+                        </svg>
+                    </span>
+                    <span class="home-button-text">
+                        <strong>病院情報を見る</strong>
+                        <small>診療時間・住所・連絡先などを確認</small>
+                    </span>
+                </span>
+                <span class="home-button-arrow" aria-hidden="true">›</span>
+            </a>
+
+            <a href="favorite.html" class="card home-button">
+                <span class="home-button-main">
+                    <span class="home-button-icon" aria-hidden="true">
+                        <svg viewBox="0 0 24 24" class="star">
+                            <path d="M12 3l2.8 5.8 6.2.9-4.5 4.4 1.1 6.2L12 17.4l-5.6 2.9 1.1-6.2L3 9.7l6.2-.9z"
+                                  stroke="#E5A13A"></path>
+                        </svg>
+                    </span>
+                    <span class="home-button-text">
+                        <strong>お気に入り</strong>
+                        <small>登録した医療機関をまとめて確認</small>
+                    </span>
+                </span>
+                <span class="home-button-arrow" aria-hidden="true">›</span>
+            </a>
+        </section>
     </main>
 
-    <nav class="bottom-nav">
-        <a href="index.html" class="active" aria-current="page" aria-label="ホーム"><svg viewBox="0 0 24 24"><path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"/></svg><span>ホーム</span></a>
-        <a href="map.html" aria-label="地図"><svg viewBox="0 0 24 24"><path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"/></svg><span>地図</span></a>
-        <a href="notice.html" aria-label="お知らせ"><svg viewBox="0 0 24 24"><path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"/></svg><span>お知らせ</span></a>
-        <a href="mypage.html" aria-label="マイページ"><svg viewBox="0 0 24 24"><circle cx="12" cy="8" r="4"/><path d="M4 21c0-5 4-7 8-7s8 2 8 7"/></svg><span>マイページ</span></a>
+    <nav class="bottom-nav" aria-label="下部メニュー">
+        <a href="index.html" class="active" aria-current="page" aria-label="ホーム">
+            <svg viewBox="0 0 24 24">
+                <path d="M3 11l9-8 9 8M5 10v11h5v-6h4v6h5V10"></path>
+            </svg>
+            <span>ホーム</span>
+        </a>
+
+        <a href="map.html" aria-label="地図">
+            <svg viewBox="0 0 24 24">
+                <path d="M3 6l6-3 6 3 6-3v15l-6 3-6-3-6 3zM9 3v15M15 6v15"></path>
+            </svg>
+            <span>地図</span>
+        </a>
+
+        <a href="notice.html" aria-label="お知らせ">
+            <svg viewBox="0 0 24 24">
+                <path d="M6 17V10a6 6 0 0112 0v7l2 2H4zM10 21h4"></path>
+            </svg>
+            <span>お知らせ</span>
+        </a>
+
+        <a href="mypage.html" aria-label="マイページ">
+            <svg viewBox="0 0 24 24">
+                <circle cx="12" cy="8" r="4"></circle>
+                <path d="M4 21c0-5 4-7 8-7s8 2 8 7"></path>
+            </svg>
+            <span>マイページ</span>
+        </a>
     </nav>
 </body>
 </html>
