@@ -1,7 +1,7 @@
 // Google マップの読み込みと描画。地図は1回だけ作り、画面を切り替えても作り直さない
 const MapMgr={
   map:null,markers:[],me:null,ready:null,el:document.createElement('div'),
-  key:()=>(window.CONFIG&&CONFIG.MAPS_API_KEY&&!CONFIG.MAPS_API_KEY.startsWith('YOUR'))?CONFIG.MAPS_API_KEY:'',
+  key:()=>(typeof CONFIG!=='undefined'&&CONFIG.MAPS_API_KEY&&!CONFIG.MAPS_API_KEY.startsWith('YOUR'))?CONFIG.MAPS_API_KEY:'',
   load(){
     if(this.ready)return this.ready;
     this.ready=new Promise((ok,ng)=>{

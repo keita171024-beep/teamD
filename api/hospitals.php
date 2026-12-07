@@ -43,6 +43,7 @@ if ($q !== '') {
 
 $sql = "SELECT * FROM (
           SELECT h.id, h.name, h.type, h.lat, h.lng, h.has_er, h.rating, h.review_count,
+                 h.address, h.tel, h.site_url, h.parking, h.photo_url,
                  " . distance_sql() . " AS distance_m
           FROM hospitals h
         ) t"
@@ -57,6 +58,7 @@ $rows = $st->fetchAll();
 $ids    = array_column($rows, 'id');
 $depts  = hospital_dept_names($pdo, $ids);
 $status = hospital_statuses($pdo, $ids);
+$texts  = hospital_hours_texts($pdo, $ids);
 
 $out = [];
 foreach ($rows as $r) {
@@ -74,6 +76,13 @@ foreach ($rows as $r) {
     'distance_m'   => (int)round($d),
     'walk_min'     => walk_min($d),
     'status'       => $status[$r['id']],
+    'address'      => $r['address'],
+    'tel'          => $r['tel'],
+    'site_url'     => $r['site_url'],
+    'parking'      => $r['parking'],
+    'photo_url'    => $r['photo_url'],
+    'hours_text'   => $texts[$r['id']]['hours'],
+    'closed_text'  => $texts[$r['id']]['closed'],
   ];
 }
 json_ok($out);

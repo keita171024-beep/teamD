@@ -39,3 +39,31 @@ function hospital_dept_names(PDO $pdo, array $ids): array {
   foreach ($st as $r) $m[$r['hospital_id']][] = $r['name'];
   return $m;
 }
+
+// 画面表示用の診療時間・休診日の文字列を返す: [id => ['hours'=>'9:00-12:00 / 14:00-17:30', 'closed'=>'日曜']]
+// 時間帯は全曜日の時間帯を重複なしで並べた代表値(曜日ごとに違う場合は詳細API hospital.php を使う)
+function hospital_hours_texts(PDO $pdo, array $ids): array {
+  if (!$ids) return [];
+  $ph = implode(',', array_fill(0, count($ids), '?'));
+  $st = $pdo->prepare("SELECT hospital_id, weekday, open_time, close_time, is_closed
+                       FROM hospital_hours WHERE hospital_id IN ($ph) ORDER BY open_time");
+  $st->execute(array_values($ids));
+  $fmt = fn($t) => (int)substr($t, 0, 2) . ':' . substr($t, 3, 2);
+  $ranges = []; $openDays = []; $hasRows = [];
+  foreach ($st as $r) {
+    $id = $r['hospital_id'];
+    $hasRows[$id] = true;
+    if ($r['is_closed'] || $r['open_time'] === null) continue;
+    $ranges[$id][$fmt($r['open_time']) . '-' . $fmt($r['close_time'])] = true;
+    $openDays[$id][(int)$r['weekday']] = true;
+  }
+  $names = ['日', '月', '火', '水', '木', '金', '土'];
+  $out = [];
+  foreach ($ids as $id) {
+    if (empty($hasRows[$id])) { $out[$id] = ['hours' => '', 'closed' => '']; continue; }
+    $closed = [];
+    foreach ([1, 2, 3, 4, 5, 6, 0] as $w) if (empty($openDays[$id][$w])) $closed[] = $names[$w] . '曜';
+    $out[$id] = ['hours' => implode(' / ', array_keys($ranges[$id] ?? [])), 'closed' => implode('・', $closed)];
+  }
+  return $out;
+}

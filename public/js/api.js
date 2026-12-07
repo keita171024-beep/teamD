@@ -1,0 +1,53 @@
+// APIの呼び出しをまとめる。PHPのAPI(api/)と画面をつなぐ。
+// public/ から見た api/ の場所。http://localhost/teamD/public/ で開くと /teamD/api/ になる。
+const API_BASE = globalThis.API_BASE || '../api/';
+
+// ログイン切れ(401)のとき、保存してあるログイン状態を消してログイン画面へ戻す
+function forgetLogin() {
+  try { localStorage.removeItem('user'); } catch (e) {}
+  if (typeof location !== 'undefined') location.hash = '#login';
+}
+
+// opts: {method, body, noAuthRedirect}。成功なら data を返し、失敗なら Error(メッセージ) を投げる
+async function apiCall(path, opts = {}) {
+  let res, json;
+  try {
+    res = await fetch(API_BASE + path, {
+      method: opts.method || 'GET',
+      credentials: 'same-origin',               // ログインのCookieを送る
+      headers: { 'Content-Type': 'application/json' },
+      body: opts.body === undefined ? undefined : JSON.stringify(opts.body),
+    });
+    json = await res.json();
+  } catch (e) {
+    throw new Error('サーバーに接続できません');
+  }
+  if (res.status === 401 && !opts.noAuthRedirect) forgetLogin();
+  if (json.error) throw new Error(json.error.message);
+  return json.data;
+}
+
+// APIの病院データを、画面が使っている形に変える
+function toHospital(r) {
+  return {
+    id: r.id, name: r.name, type: r.type, depts: r.depts, er: r.has_er,
+    lat: r.lat, lng: r.lng, status: r.status,
+    addr: r.address || '', tel: r.tel || '', hours: r.hours_text || '', closed: r.closed_text || '',
+    parking: r.parking || '', site: r.site_url || '',
+    rating: r.rating, reviewCount: r.review_count,
+    reviews: [],                                 // 口コミの本文はDBに持たない(仕様書で対象外)
+  };
+}
+
+// 起動時に1回だけ呼ぶ。HOSPITALS / DEPTS / NOTICES を中身ごと入れ替える(const のままでよい)
+async function loadData() {
+  const [hs, ds, ns] = await Promise.all([
+    apiCall('hospitals.php'), apiCall('departments.php'), apiCall('notices.php'),
+  ]);
+  HOSPITALS.splice(0, HOSPITALS.length, ...hs.map(toHospital));
+  DEPTS.splice(0, DEPTS.length, ...ds.map(d => d.name));
+  NOTICES.splice(0, NOTICES.length, ...ns.map(n => ({
+    id: n.id, cat: n.category, hid: n.hospital_id, date: n.published_at.slice(0, 10), body: n.body,
+  })));
+  setOrigin(ORIGIN);                             // 徒歩時間を計算し直す
+}
