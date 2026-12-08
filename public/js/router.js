@@ -12,7 +12,7 @@ function render(){
   if(!authed&&!open){location.hash='#login';return}   // 未ログインはログイン画面のみ
   if(authed&&open){location.hash='#home';return}
   if(!Pages[p]){location.hash=authed?'#home':'#login';return}
-  document.getElementById('view').innerHTML=Pages[p].html(a);
+  const v=document.getElementById('view');v.dataset.page=p;v.innerHTML=Pages[p].html(a);
   Pages[p].init&&Pages[p].init(a);
   const nav=document.getElementById('nav');nav.hidden=NAV_HIDE.includes(p);
   nav.querySelectorAll('a').forEach(x=>x.classList.toggle('on',x.dataset.p===p));

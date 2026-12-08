@@ -1,39 +1,173 @@
-:root{--bg:#fff;--fg:#1f2933;--main:#1a73e8;--sub:#eef3fb;--line:#d5dce6}
-@media(prefers-color-scheme:dark){:root{--bg:#161a20;--fg:#e8ecf1;--main:#6ea8fe;--sub:#222a35;--line:#3a4452}}
+/* 地域医療MAP 共通デザイン
+   ・色・角丸・影は、ルートの style.css(チーム共通デザイン)に合わせている
+   ・文字は「アプリ設定」の文字サイズ(html の font-size)で変わるよう、すべて rem で指定する
+   ・画面サイズ: ~899px はスマホ向け(下部ナビ・1列)、900px~ はPC向け(ヘッダーにナビ・複数列) */
+
+:root{
+  --main-color:#167D91;--main-dark:#116477;--main-light:#E8F4F5;--on-main:#fff;
+  --background:#F4F8F9;--white:#fff;--text-color:#263746;--sub-text:#718096;--border-color:#DCE5E8;
+  --success:#26966F;--warning:#E5A13A;--danger:#D95D5D;
+  --ok-bg:#E3F5EC;--ok-fg:#23845F;--ng-bg:#FCE9E9;--ng-fg:#C54D4D;
+  --radius:14px;--radius-small:9px;--shadow:0 3px 12px rgba(30,70,80,.08);
+  --header-h:3.6rem;
+}
+@media(prefers-color-scheme:dark){:root{
+  --main-color:#4FB6C8;--main-dark:#7CCBD9;--main-light:#1E3A40;--on-main:#0B2A31;
+  --background:#12181C;--white:#1B2429;--text-color:#E6EDF0;--sub-text:#9AA9B2;--border-color:#33434B;
+  --ok-bg:#183A2D;--ok-fg:#6FD1A6;--ng-bg:#432424;--ng-fg:#F09A9A;--shadow:0 3px 12px rgba(0,0,0,.35);
+}}
+
 *{box-sizing:border-box}
-body{margin:0;background:var(--sub);color:var(--fg);font-family:system-ui,"Hiragino Sans","Yu Gothic",sans-serif}
-#app{max-width:430px;min-height:100vh;margin:0 auto;background:var(--bg);position:relative}
-#view{padding:1rem 1rem 5rem}
-h1,h2,h3{margin:.5rem 0}
-a{color:var(--main)}
-.btn{display:block;width:100%;padding:.8rem;margin:.5rem 0;border:0;border-radius:.6rem;background:var(--main);color:#fff;text-align:center;text-decoration:none;font-size:1rem;cursor:pointer}
-.btn.s{width:auto;display:inline-block;margin:0;padding:.6rem .8rem}
-.btn.sub{background:var(--sub);color:var(--main);border:1px solid var(--line)}
-input[type=text],input[type=email],input[type=password]{width:100%;padding:.7rem;margin:.3rem 0 .8rem;border:1px solid var(--line);border-radius:.5rem;background:var(--bg);color:var(--fg);font-size:1rem}
-label{display:block;margin:.3rem 0}
-.bar{display:flex;gap:.5rem;align-items:center}.bar input{margin:0}
-.card{display:block;padding:.8rem;margin:.5rem 0;border:1px solid var(--line);border-radius:.6rem;color:var(--fg);text-decoration:none}
-.card small{display:block;opacity:.75;margin-top:.2rem}
-.tag{float:right;font-size:.8rem;background:var(--sub);padding:.1rem .5rem;border-radius:1rem}
-.map,.route{margin:.8rem 0;border:2px dashed var(--line);border-radius:.6rem;display:flex;align-items:center;justify-content:center;text-align:center;color:#888}
-.map{height:240px}.route{padding:1rem}
-.note{font-size:.8rem;opacity:.8}
-.err{color:#d93025;min-height:1.2rem;font-size:.9rem}
-.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
-.chip{padding:.3rem .8rem;border:1px solid var(--line);border-radius:1rem;background:var(--bg);color:var(--fg);cursor:pointer}
-.chip.on{background:var(--main);color:#fff}
-.star{font-size:1.6rem;background:none;border:0;color:#f5a623;cursor:pointer}
-dl{display:grid;grid-template-columns:7rem 1fr;gap:.4rem;margin:.8rem 0}dt{opacity:.7}dd{margin:0}
-.list{list-style:none;padding:0}.list li a{display:block;padding:.9rem .3rem;border-bottom:1px solid var(--line);color:var(--fg);text-decoration:none}
-#nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:430px;display:flex;background:var(--bg);border-top:1px solid var(--line)}
+body{margin:0;background:var(--background);color:var(--text-color);line-height:1.7;
+  font-family:"Noto Sans JP","Hiragino Sans","Yu Gothic","Meiryo",system-ui,sans-serif}
+h1,h2,h3,h4{margin:.5rem 0;line-height:1.4}
+h2{font-size:1.5rem;font-weight:700}
+h3{font-size:1.15rem}
+a{color:var(--main-color)}
+
+/* ===== ヘッダーとナビ ===== */
+.header{position:sticky;top:0;z-index:20;display:flex;align-items:center;justify-content:center;
+  min-height:var(--header-h);padding:0 1rem;background:var(--white);box-shadow:var(--shadow)}
+.logo{margin:0;color:var(--main-color);font-size:1.35rem;font-weight:700}
+/* スマホ: 画面下に固定 */
+#nav{position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;justify-content:center;
+  background:var(--white);border-top:1px solid var(--border-color);padding-bottom:env(safe-area-inset-bottom)}
 #nav[hidden]{display:none}
-#nav a{flex:1;padding:.9rem 0;text-align:center;text-decoration:none;color:var(--fg);font-size:.85rem}
-#nav a.on{color:var(--main);font-weight:bold}
-.sheet-bg{position:fixed;inset:0;background:rgba(0,0,0,.45);display:flex;align-items:flex-end;justify-content:center;z-index:10}
-.sheet{width:100%;max-width:430px;max-height:85vh;overflow:auto;background:var(--bg);padding:1rem;border-radius:1rem 1rem 0 0}
-.mapslot{height:320px;margin:.8rem 0;border-radius:.6rem;overflow:hidden;background:var(--sub)}
+#nav a{flex:1;max-width:9.5rem;display:flex;flex-direction:column;align-items:center;gap:.1rem;
+  padding:.5rem 0;font-size:.75rem;color:var(--sub-text);text-decoration:none}
+#nav svg{width:1.5rem;height:1.5rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#nav a.on{color:var(--main-color);font-weight:700}
+
+/* ===== 本文の幅 ===== */
+#view{width:100%;max-width:68rem;margin:0 auto;padding:1.25rem 1rem 6rem}
+#view[data-page=home]{max-width:60rem}
+#view[data-page=map]{max-width:80rem}
+#view[data-page=detail],#view[data-page=notice],#view[data-page=mypage],
+#view[data-page=history],#view[data-page=settings],#view[data-page=guide]{max-width:47rem}
+#view[data-page=login],#view[data-page=signup]{max-width:27.5rem;margin:1.5rem auto;padding:1.5rem 1.5rem 2rem;
+  background:var(--white);border:1px solid var(--border-color);border-radius:var(--radius);box-shadow:var(--shadow)}
+
+/* ===== ボタン ===== */
+.btn{display:flex;align-items:center;justify-content:center;width:100%;padding:.8rem 1.2rem;margin:.5rem 0;
+  border:0;border-radius:var(--radius-small);background:var(--main-color);color:var(--on-main);
+  font:inherit;font-weight:600;text-align:center;text-decoration:none;cursor:pointer;transition:.2s}
+.btn:hover{background:var(--main-dark)}
+.btn.s{display:inline-flex;width:auto;margin:0;padding:.6rem 1rem;white-space:nowrap}
+.btn.sub{background:var(--white);color:var(--main-color);border:1px solid var(--main-color)}
+.btn.sub:hover{background:var(--main-light)}
+.btn:disabled{background:var(--border-color);color:var(--sub-text);border-color:transparent;cursor:not-allowed}
+
+/* ===== 入力欄 ===== */
+input[type=text],input[type=email],input[type=password],input[type=search]{
+  width:100%;padding:.7rem .9rem;margin:.3rem 0 .8rem;border:1px solid var(--border-color);
+  border-radius:var(--radius-small);background:var(--white);color:var(--text-color);font:inherit;outline:none;transition:.2s}
+input:focus{border-color:var(--main-color);box-shadow:0 0 0 3px rgba(22,125,145,.15)}
+label{display:block;margin:.3rem 0;font-weight:600}
+.bar{display:flex;gap:.5rem;align-items:center}
+.bar input{margin:0;flex:1;min-width:0}
+.bar h2{margin:.5rem 0}
+
+/* ===== カード・タグ ===== */
+.card{display:block;padding:1rem 1.1rem;margin:.6rem 0;background:var(--white);border:1px solid var(--border-color);
+  border-radius:var(--radius);box-shadow:var(--shadow);color:var(--text-color);text-decoration:none;transition:.2s}
+a.card:hover{transform:translateY(-2px);border-color:var(--main-color)}
+.card b{color:var(--main-color);font-size:1.05rem}
+.card small{display:block;color:var(--sub-text);margin-top:.2rem}
+.tag{float:right;margin-left:.5rem;padding:.1rem .7rem;border-radius:1rem;font-size:.8rem;font-weight:600;
+  background:var(--main-light);color:var(--main-color)}
+.tag.open{background:var(--ok-bg);color:var(--ok-fg)}
+.tag.closed{background:var(--ng-bg);color:var(--ng-fg)}
+.note{font-size:.8rem;color:var(--sub-text)}
+.err{color:var(--danger);min-height:1.2rem;font-size:.9rem}
+
+/* ===== 一覧・チップ・項目 ===== */
+.chips{display:flex;gap:.4rem;flex-wrap:wrap;margin:.5rem 0}
+.chip{padding:.3rem .9rem;border:1px solid var(--border-color);border-radius:1rem;background:var(--white);
+  color:var(--text-color);font:inherit;cursor:pointer}
+.chip.on{background:var(--main-color);border-color:var(--main-color);color:var(--on-main)}
+.star{font-size:1.6rem;background:none;border:0;color:var(--warning);cursor:pointer}
+.stars{color:var(--warning);letter-spacing:1px}
+dl{display:grid;grid-template-columns:7rem 1fr;gap:.4rem .8rem;margin:.8rem 0}
+dt{color:var(--sub-text)}dd{margin:0}
+.list{list-style:none;padding:0;margin:.5rem 0;background:var(--white);border:1px solid var(--border-color);
+  border-radius:var(--radius);overflow:hidden}
+.list li a{display:block;padding:.9rem 1rem;border-bottom:1px solid var(--border-color);color:var(--text-color);text-decoration:none}
+.list li:last-child a{border-bottom:0}
+.list li a:hover{background:var(--main-light)}
+.rv{padding:.5rem 0;border-bottom:1px solid var(--border-color)}
+
+/* ===== 地図 ===== */
+.map,.route{margin:.8rem 0;border:2px dashed var(--border-color);border-radius:var(--radius);display:flex;
+  align-items:center;justify-content:center;text-align:center;color:var(--sub-text)}
+.map{min-height:12rem}.route{padding:1rem}
+.mapslot{height:min(60vh,22rem);margin:.8rem 0;border-radius:var(--radius);overflow:hidden;background:var(--main-light);
+  border:1px solid var(--border-color)}
 .mapslot>div{width:100%;height:100%}
-iframe.route{width:100%;height:300px;border:0;border-radius:.6rem;margin-top:.5rem}
-.stars{color:#f5a623;letter-spacing:1px}
-.rv{padding:.5rem 0;border-bottom:1px solid var(--line)}
-.btn:disabled{background:#bbb;color:#fff;cursor:not-allowed}
+iframe.route{width:100%;height:20rem;border:0;border-radius:var(--radius);margin-top:.5rem}
+
+/* ===== 絞り込みシート(スマホは下から、PCは中央に出る) ===== */
+.sheet-bg{position:fixed;inset:0;z-index:50;display:flex;align-items:flex-end;justify-content:center;background:rgba(0,0,0,.45)}
+.sheet{width:100%;max-width:35rem;max-height:88vh;overflow:auto;background:var(--white);
+  padding:1.2rem 1.2rem calc(1.2rem + env(safe-area-inset-bottom));border-radius:var(--radius) var(--radius) 0 0}
+.sheet b{display:block;margin-top:.8rem}
+.sheet label{display:inline-flex;align-items:center;gap:.4rem;margin:.3rem 1rem .3rem 0;font-weight:400}
+
+/* ===== ホーム ===== */
+.home-heading{text-align:center;margin:.5rem 0 1.5rem}
+.home-heading p{margin:.2rem 0 0;color:var(--sub-text);font-size:.9rem}
+.home-menu{display:grid;gap:1rem;grid-template-columns:repeat(auto-fit,minmax(16rem,1fr))}
+.home-menu .card{margin:0}
+.home-button{display:flex;align-items:center;justify-content:space-between;gap:1rem;min-height:6.5rem;
+  padding:1.2rem 1.4rem;border-left:5px solid var(--main-color)}
+.home-button:hover{background:var(--main-light)}
+.home-main{display:flex;align-items:center;gap:1rem;min-width:0}
+.home-icon{display:grid;place-items:center;flex:0 0 3.4rem;width:3.4rem;height:3.4rem;border-radius:.8rem;
+  background:var(--main-light);color:var(--main-color)}
+.home-icon.fav{color:var(--warning)}
+.home-icon svg{width:1.9rem;height:1.9rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.home-text strong{display:block;font-size:1.2rem}
+.home-text small{margin-top:.2rem}
+.home-menu+.note{margin-top:1rem}
+.home-arrow{color:var(--main-color);font-size:1.8rem;line-height:1}
+
+/* ===== 画面サイズ別 ===== */
+/* タブレット: ボタンは横に並べ、一覧は複数列 */
+@media(min-width:768px){
+  #view{padding:1.75rem 1.5rem 6rem}
+  #view>.btn{display:inline-flex;width:auto;min-width:15rem;margin:.5rem .75rem .5rem 0}
+  #view[data-page=list] #res,#view[data-page=fav]{display:grid;gap:1rem;grid-template-columns:repeat(auto-fill,minmax(19rem,1fr))}
+  #view[data-page=list] #res .card,#view[data-page=fav] .card{margin:0}
+  #view[data-page=fav]>.bar{grid-column:1/-1}
+  #view[data-page=fav]>p{grid-column:1/-1}
+  /* ログイン・新規登録のボタンは、カードの幅いっぱいのまま */
+  #view[data-page=login]>.btn,#view[data-page=signup]>.btn{display:flex;width:100%;min-width:0;margin:.5rem 0}
+  .sheet-bg{align-items:center}
+  .sheet{border-radius:var(--radius)}
+  .mapslot{height:min(55vh,28rem)}
+  iframe.route{height:24rem}
+}
+/* PC: ナビはヘッダーの右に出し、地図と一覧を左右に並べる */
+@media(min-width:900px){
+  .header{justify-content:space-between;padding:0 2rem}
+  #nav{position:static;z-index:auto;border:0;background:none;padding:0;gap:.25rem}
+  #nav a{flex:none;max-width:none;flex-direction:row;gap:.5rem;padding:.5rem 1rem;font-size:.95rem;border-radius:var(--radius-small)}
+  #nav a:hover,#nav a.on{background:var(--main-light)}
+  #view{padding-bottom:2.5rem}
+  #view[data-page=map]{display:grid;column-gap:1.5rem;align-items:start;
+    grid-template-columns:minmax(0,1.5fr) minmax(19rem,1fr);grid-template-rows:auto auto 1fr auto auto}
+  #view[data-page=map]>.bar{grid-column:1/-1}
+  #view[data-page=map]>.mapslot{grid-column:1;grid-row:2/4;height:min(62vh,36rem);margin-top:0}
+  #view[data-page=map]>h3{grid-column:2;grid-row:2;margin-top:0}
+  #view[data-page=map]>#res{grid-column:2;grid-row:3;max-height:calc(min(62vh,36rem) - 3rem);overflow:auto;padding-right:.25rem}
+  #view[data-page=map]>#sel{grid-column:1;grid-row:4}
+  #view[data-page=map]>#rt{grid-column:1;grid-row:5}
+  #view[data-page=map]>.note{grid-column:2;grid-row:4}
+  #view[data-page=map]>#res .card{margin:0 0 .75rem}
+}
+
+/* 幅の狭いスマホ: 地図画面の検索欄は1行目、ボタンは2行目に並べる */
+@media(max-width:480px){
+  #view[data-page=map] .bar{flex-wrap:wrap}
+  #view[data-page=map] .bar input{flex:1 1 100%}
+  #view[data-page=map] .bar .btn.s{flex:1}
+}

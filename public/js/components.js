@@ -2,19 +2,24 @@ const Pages={}; // 画面の登録先。各 pages/*.js が Pages.名前 = {html,
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MOVE={walk:'徒歩',car:'自動車',wheel:'車椅子',pickup:'送迎車'};
 const NOTE='情報は最新でない可能性があります。受診前に医療機関へ確認してください。このアプリは診断や緊急時の判断をしません。緊急の場合は119番など緊急通報を利用してください。';
-const F={depts:[],walk:0,er:false}; // 絞り込み条件(地図と一覧で共通)
-const filtered=q=>HOSPITALS.filter(h=>(!q||h.name.includes(q)||h.depts.some(d=>d.includes(q))||Object.entries(SYMPTOMS).some(([k,d])=>q.includes(k)&&h.depts.some(x=>d.includes(x))))&&(!F.depts.length||h.depts.some(d=>F.depts.includes(d)))&&(!F.walk||h.walk<=F.walk)&&(!F.er||h.er)).sort((a,b)=>a.walk-b.walk);
-const card=h=>`<a class="card" href="#detail/${h.id}"><b>${esc(h.name)}</b><span class="tag">${h.status}</span><small>${esc(h.type)}・徒歩${h.walk}分(目安)${h.er?'・救急':''}・${h.depts.map(esc).join('・')}</small></a>`;
+const F={depts:[],walk:0,er:false,pk:false}; // 絞り込み条件(地図と一覧で共通)
+const filtered=q=>HOSPITALS.filter(h=>(!q||h.name.includes(q)||h.depts.some(d=>d.includes(q))||Object.entries(SYMPTOMS).some(([k,d])=>q.includes(k)&&h.depts.some(x=>d.includes(x))))&&(!F.depts.length||h.depts.some(d=>F.depts.includes(d)))&&(!F.walk||h.walk<=F.walk)&&(!F.er||h.er)&&(!F.pk||(h.parking||'').startsWith('あり'))).sort((a,b)=>a.walk-b.walk);
+// 診療状況のタグ(診療中は緑、休診日は赤)
+const statusTag=h=>`<span class="tag ${h.status==='診療中'?'open':h.status==='休診日'?'closed':''}">${esc(h.status)}</span>`;
+const card=h=>`<a class="card" href="#detail/${h.id}"><b>${esc(h.name)}</b>${statusTag(h)}<small>${esc(h.type)}・徒歩${h.walk}分(目安)${h.er?'・救急':''}・${h.depts.map(esc).join('・')}</small></a>`;
 const cards=l=>l.length?l.map(card).join(''):'<p>条件に合う病院が見つかりません</p>';
 function openSheet(done){
   const el=document.createElement('div');el.className='sheet-bg';
-  el.innerHTML=`<div class="sheet"><h3>絞り込み</h3><b>診療科</b>${DEPTS.map(d=>`<label><input type="checkbox" value="${d}" ${F.depts.includes(d)?'checked':''}> ${d}</label>`).join('')}<b>現在地から徒歩</b>${[0,5,10,15].map(m=>`<label><input type="radio" name="w" value="${m}" ${F.walk===m?'checked':''}> ${m?m+'分以内':'指定なし'}</label>`).join('')}<label><input type="checkbox" id="er" ${F.er?'checked':''}> 救急のみ</label><button class="btn" id="go">この条件で探す</button></div>`;
+  el.innerHTML=`<div class="sheet"><h3>絞り込み</h3><b>診療科</b>${DEPTS.map(d=>`<label><input type="checkbox" value="${d}" ${F.depts.includes(d)?'checked':''}> ${d}</label>`).join('')}<b>現在地から徒歩</b>${[0,5,10,15].map(m=>`<label><input type="radio" name="w" value="${m}" ${F.walk===m?'checked':''}> ${m?m+'分以内':'指定なし'}</label>`).join('')}<label><input type="checkbox" id="er" ${F.er?'checked':''}> 救急のみ</label><label><input type="checkbox" id="pk" ${F.pk?'checked':''}> 駐車場あり</label><button class="btn sub" type="button" id="rs">条件をリセット</button><button class="btn" id="go">この条件で探す</button></div>`;
   document.body.append(el);
   el.onclick=e=>{if(e.target===el)el.remove()};
+  // 入力欄をすべて初期状態に戻す(「この条件で探す」を押すまで検索は変わらない)
+  el.querySelector('#rs').onclick=()=>{el.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);el.querySelector('input[name=w][value="0"]').checked=true};
   el.querySelector('#go').onclick=()=>{
     F.depts=[...el.querySelectorAll('input[value]:checked')].filter(i=>i.type==='checkbox').map(i=>i.value);
     F.walk=+el.querySelector('input[name=w]:checked').value;
     F.er=el.querySelector('#er').checked;
+    F.pk=el.querySelector('#pk').checked;
     el.remove();done();
   };
 }

@@ -11,7 +11,7 @@ Pages.map = {
     }
     function showSel(h) {
       cur = h; rt.innerHTML = '';
-      sel.innerHTML = `<div class="card"><b>${esc(h.name)}</b><span class="tag">${h.status}</span><p>診療科:${h.depts.map(esc).join('・')}</p><p>診療時間:${esc(h.hours)}</p><p>住所:${esc(h.addr)}</p>${h.tel ? `<p>電話:<a href="tel:${esc(h.tel.replace(/[^\d+]/g, ''))}">${esc(h.tel)}</a></p>` : ''}<button class="btn" id="go">この病院に行く</button>${h.site ? '<button class="btn sub" id="bk">公式サイトで予約する</button>' : '<button class="btn sub" disabled>予約サイト未登録</button>'}<a href="#detail/${h.id}">詳細を見る</a>${reviewsHTML(h)}</div>`;
+      sel.innerHTML = `<div class="card"><b>${esc(h.name)}</b>${statusTag(h)}<p>診療科:${h.depts.map(esc).join('・')}</p><p>診療時間:${esc(h.hours)}</p><p>住所:${esc(h.addr)}</p>${h.tel ? `<p>電話:<a href="tel:${esc(h.tel.replace(/[^\d+]/g, ''))}">${esc(h.tel)}</a></p>` : ''}<button class="btn" id="go">この病院に行く</button>${h.site ? '<button class="btn sub" id="bk">公式サイトで予約する</button>' : '<button class="btn sub" disabled>予約サイト未登録</button>'}<a href="#detail/${h.id}">詳細を見る</a>${reviewsHTML(h)}</div>`;
       go.onclick = () => MapMgr.key() ? showRoute() : alert('js/config.js にAPIキーを設定してください');
       if (h.site) bk.onclick = () => openBooking(h);
       if (MapMgr.map) MapMgr.map.panTo({ lat: h.lat, lng: h.lng });

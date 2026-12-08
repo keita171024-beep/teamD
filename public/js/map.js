@@ -38,6 +38,6 @@ const MapMgr={
         this.me=new google.maps.marker.AdvancedMarkerElement({map:this.map,position:p,content:d,title:'現在地'});
       }
       ok(p);
-    },()=>ng('現在地を取得できません。位置情報の利用を許可してください。松山市駅付近を基準にしています'));
+    },err=>ng(({1:'位置情報の利用が許可されていません。',2:'現在地を取得できませんでした。',3:'位置情報の取得がタイムアウトしました。'}[err&&err.code]||'現在地の取得に失敗しました。')+'松山市駅付近を基準にしています'),{enableHighAccuracy:true,timeout:10000,maximumAge:0});
   })}
 };
