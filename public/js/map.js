@@ -17,14 +17,32 @@ const MapMgr={
     this.ready.catch(()=>{this.ready=null});
     return this.ready;
   },
-  // ピン: 通常は青、救急は赤、選択中は大きく
+  // ピン: 通常は青、救急は赤、選択中は大きく。
+  // 地図に映っている範囲の病院だけピンを出し、地図を動かし終えたら(idle)出し直す。
+  // 出したままのピンは作り直さず使い回す(病院が多いと作り直しが重いため)
+  shown:new Map(),last:null,
   draw(list,onPick,selId){
-    this.markers.forEach(m=>m.map=null);
-    this.markers=list.map(h=>{
-      const pin=new google.maps.marker.PinElement({background:h.er?'#d93025':'#1a73e8',borderColor:'#fff',glyphColor:'#fff',scale:h.id===selId?1.6:1});
-      const m=new google.maps.marker.AdvancedMarkerElement({map:this.map,position:{lat:h.lat,lng:h.lng},title:h.name,content:pin.element||pin,gmpClickable:true});
-      m.addEventListener('gmp-click',()=>onPick(h));return m;
+    this.last={list,onPick,selId};
+    if(!this.idleL)this.idleL=this.map.addListener('idle',()=>this.render());
+    this.render();
+  },
+  render(){
+    const b=this.map.getBounds();if(!b||!this.last)return;   // 範囲が決まる前は idle を待つ
+    const {list,selId}=this.last,next=new Map();
+    list.forEach(h=>{
+      if(!b.contains({lat:h.lat,lng:h.lng}))return;
+      const k=h.id+'|'+(h.id===selId);
+      let m=this.shown.get(k);
+      if(m)this.shown.delete(k);
+      else{
+        const pin=new google.maps.marker.PinElement({background:h.er?'#d93025':'#1a73e8',borderColor:'#fff',glyphColor:'#fff',scale:h.id===selId?1.6:1});
+        m=new google.maps.marker.AdvancedMarkerElement({map:this.map,position:{lat:h.lat,lng:h.lng},title:h.name,content:pin.element||pin,gmpClickable:true});
+        m.addEventListener('gmp-click',()=>this.last.onPick(h));   // 画面を開き直しても最新の処理を呼ぶ
+      }
+      next.set(k,m);
     });
+    this.shown.forEach(m=>m.map=null);                           // 範囲外・条件外になったピンを消す
+    this.shown=next;this.markers=[...next.values()];
   },
   locate(){return new Promise((ok,ng)=>{
     if(!navigator.geolocation)return ng('現在地を取得できません。松山市駅付近を基準にしています');

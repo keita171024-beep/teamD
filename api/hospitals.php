@@ -1,5 +1,6 @@
 <?php
-// GET api/hospitals.php?q=&depts=1,2&walk=10&er=1&lat=&lng=
+// GET api/hospitals.php?q=&depts=1,2&walk=10&er=1&lat=&lng=&all=1
+// all=1 のときは件数の上限(50件)をなくす。画面は起動時に全件を読み、検索・絞り込みを画面側で行うため
 require __DIR__ . '/../src/response.php';
 require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/geo.php';
@@ -48,7 +49,8 @@ $sql = "SELECT * FROM (
           FROM hospitals h
         ) t"
      . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
-     . ' ORDER BY t.distance_m ASC LIMIT 50';
+     . ' ORDER BY t.distance_m ASC'
+     . ((($_GET['all'] ?? '') === '1') ? '' : ' LIMIT 50');
 
 $pdo = db();
 $st = $pdo->prepare($sql);
