@@ -5,7 +5,8 @@ Pages.mypage={
     prof.onclick=sup.onclick=e=>{e.preventDefault();alert('準備中です')};
     out.onclick=async()=>{
       try{await apiCall('logout.php',{method:'POST',noAuthRedirect:true})}catch(e){}   // サーバー側のログインも切る(失敗しても画面側は戻す)
-      S.set('user',null);location.hash='#login';
+      ['user','favs','settings','history'].forEach(k=>S.set(k,null));applySettings();
+      location.hash='#login';
     };
   }
 };

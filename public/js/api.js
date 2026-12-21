@@ -50,6 +50,20 @@ async function loadData() {
     id: n.id, cat: n.category, hid: n.hospital_id, date: n.published_at.slice(0, 10), body: n.body,
   })));
   setOrigin(ORIGIN);                             // 徒歩時間を計算し直す
+  await loadUserData();                          // お気に入り・設定・履歴(会員ごと)
+}
+
+// 会員のお気に入り・設定・履歴をAPIから読んで、画面が使っている localStorage の形に入れる。
+// 画面は同期的に localStorage を読むので、保存先はAPI、画面用の控えが localStorage という分担。
+async function loadUserData() {
+  const [favs, st, hist] = await Promise.all([
+    apiCall('favorites.php'), apiCall('settings.php'), apiCall('history.php'),
+  ]);
+  S.set('favs', favs.map(h => h.id));
+  S.set('settings', { fontSize: st.font_size, move: st.move_mode, notice: st.notice_mode });
+  // APIは新しい順。画面は古い順で持っているので並べ替える
+  S.set('history', hist.map(r => ({ hospitalId: r.hospital_id, openedAt: r.opened_at.replace(' ', 'T') })).reverse());
+  if (typeof applySettings === 'function') applySettings();   // 文字サイズをすぐ反映
 }
 
 // 選んだ病院1件だけの「実際の道のり」。呼ぶのは「この病院に行く」を押したときだけ。

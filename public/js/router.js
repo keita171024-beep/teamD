@@ -27,7 +27,7 @@ async function route(){
       document.getElementById('view').innerHTML=`<p class="err">${esc(e.message)}</p><button class="btn" onclick="route()">再読み込み</button>`;
       return;
     }
-  }
+  } else dataP=null;                                   // 未ログイン。次にログインしたとき読み直す
   render();
 }
 applySettings();

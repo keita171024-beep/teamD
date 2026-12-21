@@ -34,4 +34,8 @@ setOrigin(BASE);
 const stars=n=>{n=Math.max(0,Math.min(5,Math.round(n)));return '★'.repeat(n)+'☆'.repeat(5-n)};
 const reviewsHTML=h=>{const r=h.reviews||[];if(!r.length)return '<h4>口コミ</h4><p>口コミはまだありません。</p>';const avg=r.reduce((s,x)=>s+x.rating,0)/r.length;return `<h4>口コミ <span class="stars">${stars(avg)}</span> ${avg.toFixed(1)}(${r.length}件)</h4>${r.map(x=>`<div class="rv"><span class="stars">${stars(x.rating)}</span> <small>${esc(x.date)}</small><br>${esc(x.comment)}</div>`).join('')}`};
 // 公式サイトの予約ページを開き、閲覧履歴に残す
-function openBooking(h){S.set('history',[...S.get('history',[]),{hospitalId:h.id,openedAt:new Date().toISOString()}]);window.open(h.site,'_blank','noopener')}
+function openBooking(h){
+  S.set('history',[...S.get('history',[]),{hospitalId:h.id,openedAt:new Date().toISOString()}]);
+  apiCall('history.php',{method:'POST',body:{hospital_id:h.id}}).catch(()=>{});   // 記録の失敗でサイトを開けなくしない
+  window.open(h.site,'_blank','noopener');
+}

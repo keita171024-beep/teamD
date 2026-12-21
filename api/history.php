@@ -13,7 +13,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
   $ex = $pdo->prepare('SELECT 1 FROM hospitals WHERE id = ?');
   $ex->execute([(int)$b['hospital_id']]);
   if (!$ex->fetch()) json_error(404, 'not_found', '病院が見つかりません');
-  $pdo->prepare('INSERT INTO reservation_logs (user_id, hospital_id) VALUES (?, ?)')->execute([$uid, (int)$b['hospital_id']]);
+  // 時刻はPHP側(日本時間)で入れる。DBの時刻設定に左右されないようにするため
+  $pdo->prepare('INSERT INTO reservation_logs (user_id, hospital_id, opened_at) VALUES (?, ?, ?)')
+      ->execute([$uid, (int)$b['hospital_id'], date('Y-m-d H:i:s')]);
 }
 $st = $pdo->prepare('SELECT r.id, h.id AS hospital_id, h.name, h.address, r.opened_at
                      FROM reservation_logs r JOIN hospitals h ON h.id = r.hospital_id
