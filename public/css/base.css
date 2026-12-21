@@ -112,6 +112,18 @@ iframe.route{width:100%;height:20rem;border:0;border-radius:var(--radius);margin
 .sheet b{display:block;margin-top:.8rem}
 .sheet label{display:inline-flex;align-items:center;gap:.4rem;margin:.3rem 1rem .3rem 0;font-weight:400}
 
+/* 診療科の大分類(分類に触れると下に細かい診療科が出る) */
+.dg-hint{margin:.2rem 0 .4rem;font-size:.8rem;color:var(--sub-text)}
+.dg-wrap{position:relative;min-height:2rem}
+.dg-bar{display:flex;flex-direction:column;gap:.3rem;width:max-content;max-width:100%}
+.sheet .dg-bar .chip{display:flex;justify-content:space-between;align-items:center;gap:.5rem;width:100%;white-space:nowrap;margin:0;font-weight:600;text-align:left}
+.dg-bar .chip.has:not(.on){border-color:var(--main-color);color:var(--main-color)}
+.dg-bar .cnt{display:inline-block;min-width:1.2rem;padding:0 .3rem;margin-left:.2rem;border-radius:.7rem;background:var(--main-color);color:var(--on-main);font-size:.75rem;text-align:center}
+.dg-bar .chip.on .cnt{background:var(--on-main);color:var(--main-color)}
+.dg-panel{position:absolute;top:0;right:0;z-index:2;box-shadow:0 4px 14px rgba(0,0,0,.25);padding:.4rem .8rem;border:1px solid var(--border-color);border-radius:var(--radius);background:var(--white);max-height:100%;min-height:3rem;overflow:auto}
+.dg-panel:empty{display:none}
+.dg-panel .all{display:flex;font-weight:700;border-bottom:1px solid var(--border-color);padding-bottom:.3rem;margin-bottom:.2rem}
+
 /* ===== ホーム ===== */
 .home-heading{text-align:center;margin:.5rem 0 1.5rem}
 .home-heading p{margin:.2rem 0 0;color:var(--sub-text);font-size:.9rem}

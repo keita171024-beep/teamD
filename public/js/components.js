@@ -8,15 +8,42 @@ const filtered=q=>HOSPITALS.filter(h=>(!q||h.name.includes(q)||h.depts.some(d=>d
 const statusTag=h=>`<span class="tag ${h.status==='診療中'?'open':h.status==='休診日'?'closed':''}">${esc(h.status)}</span>`;
 const card=h=>`<a class="card" href="#detail/${h.id}"><b>${esc(h.name)}</b>${statusTag(h)}<small>${esc(h.type)}・徒歩${h.walk}分(目安)${h.er?'・救急':''}・${h.depts.map(esc).join('・')}</small></a>`;
 const cards=l=>l.length?l.map(card).join(''):'<p>条件に合う病院が見つかりません</p>';
+// 診療科の大分類(名前から決める。DBは変えない)。上から順に調べ、最初に当たったものになる
+const DEPT_GROUPS=['内科系','外科系','小児科系','整形外科・リハビリ','皮膚科・形成・美容','眼科・耳鼻咽喉科','産婦人科','精神科・心療内科','脳・神経','放射線・麻酔・救急','歯科','その他'];
+const DEPT_RULES=[
+  [/歯/,'歯科'],[/小児|新生児/,'小児科系'],[/産科|婦人|産婦人/,'産婦人科'],
+  [/精神|心療|^神経科$/,'精神科・心療内科'],[/脳神経|神経内科/,'脳・神経'],
+  [/整形|リハビリ|関節|骨粗鬆/,'整形外科・リハビリ'],[/皮膚|形成|美容/,'皮膚科・形成・美容'],
+  [/眼|耳鼻/,'眼科・耳鼻咽喉科'],[/放射線|病理|麻酔|救急/,'放射線・麻酔・救急'],
+  [/外科|泌尿器/,'外科系'],[/内科|リウマチ|アレルギー|膠原病|透析|消化器科|循環器科|呼吸器科/,'内科系']
+];
+const deptGroup=n=>(DEPT_RULES.find(([re])=>re.test(n))||[0,'その他'])[1];
 function openSheet(done){
   const el=document.createElement('div');el.className='sheet-bg';
-  el.innerHTML=`<div class="sheet"><h3>絞り込み</h3><b>診療科</b>${DEPTS.map(d=>`<label><input type="checkbox" value="${d}" ${F.depts.includes(d)?'checked':''}> ${d}</label>`).join('')}<b>現在地から徒歩</b>${[0,5,10,15].map(m=>`<label><input type="radio" name="w" value="${m}" ${F.walk===m?'checked':''}> ${m?m+'分以内':'指定なし'}</label>`).join('')}<label><input type="checkbox" id="er" ${F.er?'checked':''}> 救急のみ</label><label><input type="checkbox" id="pk" ${F.pk?'checked':''}> 駐車場あり</label><button class="btn sub" type="button" id="rs">条件をリセット</button><button class="btn" id="go">この条件で探す</button></div>`;
+  el.innerHTML=`<div class="sheet"><h3>絞り込み</h3><b>診療科</b><div class="dg-wrap"><div class="dg-bar" id="dgb"></div><div class="dg-panel" id="dgp"></div></div><b>現在地から徒歩</b>${[0,5,10,15].map(m=>`<label><input type="radio" name="w" value="${m}" ${F.walk===m?'checked':''}> ${m?m+'分以内':'指定なし'}</label>`).join('')}<label><input type="checkbox" id="er" ${F.er?'checked':''}> 救急のみ</label><label><input type="checkbox" id="pk" ${F.pk?'checked':''}> 駐車場あり</label><button class="btn sub" type="button" id="rs">条件をリセット</button><button class="btn" id="go">この条件で探す</button></div>`;
   document.body.append(el);
   el.onclick=e=>{if(e.target===el)el.remove()};
+  // 診療科: 大分類のボタンに触れる(マウスを置く/タップ)と、その分類の診療科が下に出る
+  const sel=new Set(F.depts),groups={};
+  DEPTS.forEach(d=>(groups[deptGroup(d)]=groups[deptGroup(d)]||[]).push(d));
+  const names=DEPT_GROUPS.filter(g=>groups[g]);let active=null;
+  const bar=el.querySelector('#dgb'),panel=el.querySelector('#dgp');
+  const drawBar=()=>bar.innerHTML=names.map(g=>{const n=groups[g].filter(d=>sel.has(d)).length;
+    return `<button type="button" class="chip${g===active?' on':''}${n?' has':''}" data-g="${esc(g)}">${esc(g)}${n?` <span class="cnt">${n}</span>`:''}</button>`}).join('');
+  const drawPanel=()=>{const l=groups[active]||[];panel.style.left=bar.offsetWidth+6+'px';
+        panel.innerHTML=l.length?`<label class="all"><input type="checkbox" id="dga" ${l.every(d=>sel.has(d))?'checked':''}> ${esc(active)}をすべて選ぶ</label>`+l.map(d=>`<label><input type="checkbox" data-d="${esc(d)}" ${sel.has(d)?'checked':''}> ${esc(d)}</label>`).join(''):''};
+  const open=g=>{if(g===active)return;active=g;drawBar();drawPanel()};
+  bar.onmouseover=e=>{const b=e.target.closest('.chip');if(b&&matchMedia('(hover:hover)').matches)open(b.dataset.g)};
+  bar.onclick=e=>{const b=e.target.closest('.chip');if(b)open(b.dataset.g)};
+  panel.onchange=e=>{const t=e.target;
+    if(t.id==='dga')groups[active].forEach(d=>t.checked?sel.add(d):sel.delete(d));
+    else if(t.dataset.d){t.checked?sel.add(t.dataset.d):sel.delete(t.dataset.d)}
+    drawBar();drawPanel()};
+  active=names.find(g=>groups[g].some(d=>sel.has(d)))||null;drawBar();drawPanel();
   // 入力欄をすべて初期状態に戻す(「この条件で探す」を押すまで検索は変わらない)
-  el.querySelector('#rs').onclick=()=>{el.querySelectorAll('input[type=checkbox]').forEach(i=>i.checked=false);el.querySelector('input[name=w][value="0"]').checked=true};
+  el.querySelector('#rs').onclick=()=>{sel.clear();drawBar();drawPanel();el.querySelectorAll('#er,#pk').forEach(i=>i.checked=false);el.querySelector('input[name=w][value="0"]').checked=true};
   el.querySelector('#go').onclick=()=>{
-    F.depts=[...el.querySelectorAll('input[value]:checked')].filter(i=>i.type==='checkbox').map(i=>i.value);
+    F.depts=[...sel];
     F.walk=+el.querySelector('input[name=w]:checked').value;
     F.er=el.querySelector('#er').checked;
     F.pk=el.querySelector('#pk').checked;
