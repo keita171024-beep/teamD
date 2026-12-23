@@ -77,15 +77,15 @@ async function initReviews(h){
     let pick=mine?mine.rating:0;
     box.innerHTML=`<h4>口コミ${list.length?` <span class="stars">${stars(avg)}</span> ${avg.toFixed(1)}(${list.length}件)`:''}</h4>`
       +(list.length?list.map(x=>`<div class="rv"><span class="stars">${stars(x.rating)}</span> <small>${esc(x.name)}さん・${esc(x.created_at.slice(0,10))}${x.mine?'・あなたの口コミ':''}</small><br>${esc(x.body).replace(/\n/g,'<br>')}</div>`).join(''):'<p>口コミはまだありません。</p>')
-      +(loggedIn?`<div class="rvform"><b>${mine?'あなたの口コミを直す':'口コミを書く'}</b><div class="rvpick">${[1,2,3,4,5].map(n=>`<button type="button" class="star" data-n="${n}" aria-label="星${n}">☆</button>`).join('')}</div><textarea class="rvtext" rows="4" maxlength="500" placeholder="受診した感想を書いてください(500文字まで)。個人名や病名など、個人が特定できる内容は書かないでください。"></textarea><small class="rvcount">0/500</small><p class="note rvmsg" role="alert"></p><button type="button" class="btn rvgo">${mine?'更新する':'投稿する'}</button>${mine?'<button type="button" class="btn sub rvdel">削除する</button>':''}</div>`
+      +(loggedIn?`<div class="rvform"><b>${mine?'あなたの口コミを直す':'口コミを書く'}</b><div class="rvpick">${[1,2,3,4,5].map(n=>`<button type="button" class="rvstar" data-n="${n}" aria-label="星${n}">☆</button>`).join('')}</div><textarea class="rvtext" rows="4" maxlength="500" placeholder="受診した感想を書いてください(500文字まで)。個人名や病名など、個人が特定できる内容は書かないでください。"></textarea><small class="rvcount">0/500</small><p class="note rvmsg" role="alert"></p><button type="button" class="btn rvgo">${mine?'更新する':'投稿する'}</button>${mine?'<button type="button" class="btn sub rvdel">削除する</button>':''}</div>`
         :'<p class="note"><a href="#login">ログイン</a>すると口コミを書けます。</p>');
     if(!loggedIn)return;
     const text=q('.rvtext'),msg=q('.rvmsg'),go=q('.rvgo');
-    const paint=()=>box.querySelectorAll('.rvpick .star').forEach(b=>b.textContent=+b.dataset.n<=pick?'★':'☆');
+    const paint=()=>box.querySelectorAll('.rvpick .rvstar').forEach(b=>b.textContent=+b.dataset.n<=pick?'★':'☆');
     const count=()=>q('.rvcount').textContent=text.value.length+'/500';
     if(mine)text.value=mine.body;
     paint();count();
-    q('.rvpick').onclick=e=>{const b=e.target.closest('.star');if(b){pick=+b.dataset.n;paint()}};
+    q('.rvpick').onclick=e=>{const b=e.target.closest('.rvstar');if(b){pick=+b.dataset.n;paint()}};
     text.oninput=count;
     const run=async(opts,okMsg)=>{
       msg.textContent='';box.querySelectorAll('.rvform .btn').forEach(b=>b.disabled=true);

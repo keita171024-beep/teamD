@@ -85,7 +85,9 @@ a.card:hover{transform:translateY(-2px);border-color:var(--main-color)}
 .chip{padding:.3rem .9rem;border:1px solid var(--border-color);border-radius:1rem;background:var(--white);
   color:var(--text-color);font:inherit;cursor:pointer}
 .chip.on{background:var(--main-color);border-color:var(--main-color);color:var(--on-main)}
-.star{font-size:1.6rem;background:none;border:0;color:var(--warning);cursor:pointer}
+.fav{display:inline-flex;align-items:center;gap:.4rem;margin:.2rem 0 .4rem;padding:.45rem 1.1rem;border-radius:2rem;
+  border:1.5px solid var(--main-color);background:var(--white);color:var(--main-color);font:inherit;font-weight:700;cursor:pointer}
+.fav.on{background:var(--main-color);color:var(--on-main)}
 .stars{color:var(--warning);letter-spacing:1px}
 dl{display:grid;grid-template-columns:7rem 1fr;gap:.4rem .8rem;margin:.8rem 0}
 dt{color:var(--sub-text)}dd{margin:0}
@@ -98,7 +100,7 @@ dt{color:var(--sub-text)}dd{margin:0}
 .rvform{margin-top:1rem;padding:1rem;background:var(--white);border:1px solid var(--border-color);border-radius:var(--radius)}
 .rvform textarea{display:block;width:100%;box-sizing:border-box;margin:.4rem 0 .2rem;padding:.6rem;font:inherit;color:var(--text-color);
   background:var(--white);border:1px solid var(--border-color);border-radius:.4rem;resize:vertical}
-.rvpick .star{font-size:1.8rem;padding:0 .15rem}
+.rvpick .rvstar{font-size:1.8rem;padding:0 .15rem;background:none;border:0;color:var(--warning);cursor:pointer}
 .rvmsg:empty{display:none}.rvmsg{color:var(--danger,#c62828)}
 
 /* ===== 地図 ===== */
