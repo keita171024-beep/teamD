@@ -95,6 +95,11 @@ dt{color:var(--sub-text)}dd{margin:0}
 .list li:last-child a{border-bottom:0}
 .list li a:hover{background:var(--main-light)}
 .rv{padding:.5rem 0;border-bottom:1px solid var(--border-color)}
+.rvform{margin-top:1rem;padding:1rem;background:var(--white);border:1px solid var(--border-color);border-radius:var(--radius)}
+.rvform textarea{display:block;width:100%;box-sizing:border-box;margin:.4rem 0 .2rem;padding:.6rem;font:inherit;color:var(--text-color);
+  background:var(--white);border:1px solid var(--border-color);border-radius:.4rem;resize:vertical}
+.rvpick .star{font-size:1.8rem;padding:0 .15rem}
+.rvmsg:empty{display:none}.rvmsg{color:var(--danger,#c62828)}
 
 /* ===== 地図 ===== */
 .map,.route{margin:.8rem 0;border:2px dashed var(--border-color);border-radius:var(--radius);display:flex;

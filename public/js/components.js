@@ -61,7 +61,48 @@ function setOrigin(p){ORIGIN=p;HOSPITALS.forEach(h=>h.walk=Math.max(1,Math.round
 setOrigin(BASE);
 // 口コミ(表示のみ。投稿は対象外)
 const stars=n=>{n=Math.max(0,Math.min(5,Math.round(n)));return '★'.repeat(n)+'☆'.repeat(5-n)};
-const reviewsHTML=h=>{const r=h.reviews||[];if(!r.length)return '<h4>口コミ</h4><p>口コミはまだありません。</p>';const avg=r.reduce((s,x)=>s+x.rating,0)/r.length;return `<h4>口コミ <span class="stars">${stars(avg)}</span> ${avg.toFixed(1)}(${r.length}件)</h4>${r.map(x=>`<div class="rv"><span class="stars">${stars(x.rating)}</span> <small>${esc(x.date)}</small><br>${esc(x.comment)}</div>`).join('')}`};
+// 口コミ(一覧と投稿)。詳細画面を開いたら initReviews(h) で読み込み、#rvs に描く
+const reviewsHTML=()=>'<section id="rvs"><h4>口コミ</h4><p>読み込み中…</p></section>';
+async function initReviews(h){
+  const box=document.getElementById('rvs');if(!box)return;
+  let list;
+  try{list=await apiCall('reviews.php?hospital_id='+h.id,{noAuthRedirect:true})}
+  catch(e){if(box.isConnected)box.innerHTML='<h4>口コミ</h4><p>口コミを読み込めません</p>';return}
+  const q=s=>box.querySelector(s);
+  const draw=()=>{
+    if(!box.isConnected)return;
+    const mine=list.find(x=>x.mine),loggedIn=!!S.get('user',null);
+    const avg=list.length?list.reduce((t,x)=>t+x.rating,0)/list.length:0;
+    h.rating=list.length?Math.round(avg*10)/10:null;h.reviewCount=list.length;
+    let pick=mine?mine.rating:0;
+    box.innerHTML=`<h4>口コミ${list.length?` <span class="stars">${stars(avg)}</span> ${avg.toFixed(1)}(${list.length}件)`:''}</h4>`
+      +(list.length?list.map(x=>`<div class="rv"><span class="stars">${stars(x.rating)}</span> <small>${esc(x.name)}さん・${esc(x.created_at.slice(0,10))}${x.mine?'・あなたの口コミ':''}</small><br>${esc(x.body).replace(/\n/g,'<br>')}</div>`).join(''):'<p>口コミはまだありません。</p>')
+      +(loggedIn?`<div class="rvform"><b>${mine?'あなたの口コミを直す':'口コミを書く'}</b><div class="rvpick">${[1,2,3,4,5].map(n=>`<button type="button" class="star" data-n="${n}" aria-label="星${n}">☆</button>`).join('')}</div><textarea class="rvtext" rows="4" maxlength="500" placeholder="受診した感想を書いてください(500文字まで)。個人名や病名など、個人が特定できる内容は書かないでください。"></textarea><small class="rvcount">0/500</small><p class="note rvmsg" role="alert"></p><button type="button" class="btn rvgo">${mine?'更新する':'投稿する'}</button>${mine?'<button type="button" class="btn sub rvdel">削除する</button>':''}</div>`
+        :'<p class="note"><a href="#login">ログイン</a>すると口コミを書けます。</p>');
+    if(!loggedIn)return;
+    const text=q('.rvtext'),msg=q('.rvmsg'),go=q('.rvgo');
+    const paint=()=>box.querySelectorAll('.rvpick .star').forEach(b=>b.textContent=+b.dataset.n<=pick?'★':'☆');
+    const count=()=>q('.rvcount').textContent=text.value.length+'/500';
+    if(mine)text.value=mine.body;
+    paint();count();
+    q('.rvpick').onclick=e=>{const b=e.target.closest('.star');if(b){pick=+b.dataset.n;paint()}};
+    text.oninput=count;
+    const run=async(opts,okMsg)=>{
+      msg.textContent='';box.querySelectorAll('.rvform .btn').forEach(b=>b.disabled=true);
+      try{list=await apiCall('reviews.php',opts);draw();return true}
+      catch(e){if(box.isConnected){msg.textContent=e.message;box.querySelectorAll('.rvform .btn').forEach(b=>b.disabled=false)}return false}
+    };
+    go.onclick=()=>{
+      const body=text.value.trim();
+      if(!pick){msg.textContent='星の数を選んでください';return}
+      if(!body){msg.textContent='口コミの本文を入力してください';return}
+      run({method:'POST',body:{hospital_id:h.id,rating:pick,body}});
+    };
+    const del=q('.rvdel');
+    if(del)del.onclick=()=>{if(confirm('あなたの口コミを削除しますか?'))run({method:'DELETE',body:{hospital_id:h.id}})};
+  };
+  draw();
+}
 // 公式サイトの予約ページを開き、閲覧履歴に残す
 function openBooking(h){
   S.set('history',[...S.get('history',[]),{hospitalId:h.id,openedAt:new Date().toISOString()}]);

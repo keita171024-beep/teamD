@@ -11,5 +11,6 @@ Pages.detail={
       catch(e){put(was);alert(e.message)}          // 失敗したら元に戻す
     };
     if(h.site)book.onclick=()=>openBooking(h);
+    initReviews(h);
   }
 };
