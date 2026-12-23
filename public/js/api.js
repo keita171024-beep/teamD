@@ -42,7 +42,7 @@ function toHospital(r) {
 // 起動時に1回だけ呼ぶ。HOSPITALS / DEPTS / NOTICES を中身ごと入れ替える(const のままでよい)
 async function loadData() {
   const [hs, ds, ns] = await Promise.all([
-    apiCall('hospitals.php'), apiCall('departments.php'), apiCall('notices.php'),
+    apiCall('hospitals.php?limit=1000'), apiCall('departments.php'), apiCall('notices.php'),
   ]);
   HOSPITALS.splice(0, HOSPITALS.length, ...hs.map(toHospital));
   DEPTS.splice(0, DEPTS.length, ...ds.map(d => d.name));

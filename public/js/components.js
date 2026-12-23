@@ -2,12 +2,14 @@ const Pages={}; // 画面の登録先。各 pages/*.js が Pages.名前 = {html,
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const MOVE={walk:'徒歩',car:'自動車',wheel:'車椅子',pickup:'送迎車'};
 const NOTE='情報は最新でない可能性があります。受診前に医療機関へ確認してください。このアプリは診断や緊急時の判断をしません。緊急の場合は119番など緊急通報を利用してください。';
-const F={depts:[],walk:0,er:false,pk:false}; // 絞り込み条件(地図と一覧で共通)
-const filtered=q=>HOSPITALS.filter(h=>(!q||h.name.includes(q)||h.depts.some(d=>d.includes(q))||Object.entries(SYMPTOMS).some(([k,d])=>q.includes(k)&&h.depts.some(x=>d.includes(x))))&&(!F.depts.length||h.depts.some(d=>F.depts.includes(d)))&&(!F.walk||h.walk<=F.walk)&&(!F.er||h.er)&&(!F.pk||(h.parking||'').startsWith('あり'))).sort((a,b)=>a.walk-b.walk);
+const F={depts:[],walk:0,er:false,pk:false,total:0}; // 絞り込み条件(地図と一覧で共通)
+const SHOW_MAX=50; // 画面に出す最大件数(近い順)。全件は読み込んで検索・絞り込みの対象にする
+const filteredAll=q=>HOSPITALS.filter(h=>(!q||h.name.includes(q)||h.depts.some(d=>d.includes(q))||Object.entries(SYMPTOMS).some(([k,d])=>q.includes(k)&&h.depts.some(x=>d.includes(x))))&&(!F.depts.length||h.depts.some(d=>F.depts.includes(d)))&&(!F.walk||h.walk<=F.walk)&&(!F.er||h.er)&&(!F.pk||(h.parking||'').startsWith('あり'))).sort((a,b)=>a.walk-b.walk);
+const filtered=q=>{const a=filteredAll(q);F.total=a.length;return a.slice(0,SHOW_MAX)};
 // 診療状況のタグ(診療中は緑、休診日は赤)
 const statusTag=h=>`<span class="tag ${h.status==='診療中'?'open':h.status==='休診日'?'closed':''}">${esc(h.status)}</span>`;
 const card=h=>`<a class="card" href="#detail/${h.id}"><b>${esc(h.name)}</b>${statusTag(h)}<small>${esc(h.type)}・徒歩${h.walk}分(目安)${h.er?'・救急':''}・${h.depts.map(esc).join('・')}</small></a>`;
-const cards=l=>l.length?l.map(card).join(''):'<p>条件に合う病院が見つかりません</p>';
+const cards=l=>l.length?l.map(card).join('')+(F.total>l.length?`<p class="note">該当${F.total}件のうち、近い順に${l.length}件を表示しています。病院名や条件で絞り込んでください。</p>`:''):'<p>条件に合う病院が見つかりません</p>';
 // 診療科の大分類(名前から決める。DBは変えない)。上から順に調べ、最初に当たったものになる
 const DEPT_GROUPS=['内科系','外科系','小児科系','整形外科・リハビリ','皮膚科・形成・美容','眼科・耳鼻咽喉科','産婦人科','精神科・心療内科','脳・神経','放射線・麻酔・救急','歯科','その他'];
 const DEPT_RULES=[
@@ -20,7 +22,7 @@ const DEPT_RULES=[
 const deptGroup=n=>(DEPT_RULES.find(([re])=>re.test(n))||[0,'その他'])[1];
 function openSheet(done){
   const el=document.createElement('div');el.className='sheet-bg';
-  el.innerHTML=`<div class="sheet"><h3>絞り込み</h3><b>診療科</b><div class="dg-wrap"><div class="dg-bar" id="dgb"></div><div class="dg-panel" id="dgp"></div></div><b>現在地から徒歩</b>${[0,5,10,15].map(m=>`<label><input type="radio" name="w" value="${m}" ${F.walk===m?'checked':''}> ${m?m+'分以内':'指定なし'}</label>`).join('')}<label><input type="checkbox" id="er" ${F.er?'checked':''}> 救急のみ</label><label><input type="checkbox" id="pk" ${F.pk?'checked':''}> 駐車場あり</label><button class="btn sub" type="button" id="rs">条件をリセット</button><button class="btn" id="go">この条件で探す</button></div>`;
+  el.innerHTML=`<div class="sheet"><h3>絞り込み</h3><b>診療科</b><div class="dg-wrap"><div class="dg-bar" id="dgb"></div><div class="dg-panel" id="dgp"></div></div><b>現在地から徒歩</b>${[0,5,10,15].map(m=>`<label><input type="radio" name="w" value="${m}" ${F.walk===m?'checked':''}> ${m?m+'分以内':'指定なし'}</label>`).join('')}${HOSPITALS.some(h=>h.er)?`<label><input type="checkbox" id="er" ${F.er?'checked':''}> 救急のみ</label>`:''}${HOSPITALS.some(h=>(h.parking||'').startsWith('あり'))?`<label><input type="checkbox" id="pk" ${F.pk?'checked':''}> 駐車場あり</label>`:''}<button class="btn sub" type="button" id="rs">条件をリセット</button><button class="btn" id="go">この条件で探す</button></div>`;
   document.body.append(el);
   el.onclick=e=>{if(e.target===el)el.remove()};
   // 診療科: 大分類のボタンに触れる(マウスを置く/タップ)と、その分類の診療科が下に出る
@@ -45,8 +47,8 @@ function openSheet(done){
   el.querySelector('#go').onclick=()=>{
     F.depts=[...sel];
     F.walk=+el.querySelector('input[name=w]:checked').value;
-    F.er=el.querySelector('#er').checked;
-    F.pk=el.querySelector('#pk').checked;
+    F.er=!!el.querySelector('#er')?.checked;
+    F.pk=!!el.querySelector('#pk')?.checked;
     el.remove();done();
   };
 }

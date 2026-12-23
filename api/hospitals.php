@@ -1,9 +1,17 @@
 <?php
-// GET api/hospitals.php?q=&depts=1,2&walk=10&er=1&lat=&lng=
+// GET api/hospitals.php?q=&depts=1,2&walk=10&er=1&lat=&lng=&limit=50
+//   limit: 返す件数(省略時50、最大1000)。近い順に先頭から返す
 require __DIR__ . '/../src/response.php';
 require __DIR__ . '/../src/db.php';
 require __DIR__ . '/../src/geo.php';
 require __DIR__ . '/../src/status.php';
+
+$limit = 50;
+if (isset($_GET['limit']) && $_GET['limit'] !== '') {
+  if (!ctype_digit($_GET['limit']) || (int)$_GET['limit'] < 1 || (int)$_GET['limit'] > 1000)
+    json_error(400, 'bad_request', 'limit は 1〜1000 の整数です');
+  $limit = (int)$_GET['limit'];
+}
 
 [$lat, $lng] = base_position($_GET);
 $params = distance_params($lat, $lng);
@@ -48,7 +56,7 @@ $sql = "SELECT * FROM (
           FROM hospitals h
         ) t"
      . ($where ? ' WHERE ' . implode(' AND ', $where) : '')
-     . ' ORDER BY t.distance_m ASC LIMIT 50';
+     . ' ORDER BY t.distance_m ASC LIMIT ' . $limit;
 
 $pdo = db();
 $st = $pdo->prepare($sql);
